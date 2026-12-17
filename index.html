@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Our House">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141414" media="(prefers-color-scheme: dark)">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Our House</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root{
+  --bg:#f6f5f1;--card:#ffffff;--ink:#1d1d1b;--ink2:#5f5e5a;--ink3:#8d8b85;--line:#e6e3dc;
+  --c-fixed:#2f6db5;--c-var:#7fa7d9;--c-house:#c2762b;--c-equity:#3f9a6b;--c-int:#d9a441;--accent:#2f6db5;--bad:#c0392b;
+  --r:18px;--safe-b:env(safe-area-inset-bottom);--safe-t:env(safe-area-inset-top);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#141414;--card:#1f1f1e;--ink:#f1efe9;--ink2:#b5b2aa;--ink3:#86837c;--line:#33322f;
+  --c-fixed:#5a92d6;--c-var:#2f5d93;--c-house:#e0954b;--c-equity:#5cbf8b;--c-int:#e2b65a;--accent:#6aa2e6;--bad:#e5675a;
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;overscroll-behavior-y:none}
+button,input,select{font:inherit;color:inherit}
+.hidden{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+/* lock */
+#lock{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--safe-t) + 20px) 24px calc(var(--safe-b) + 20px);z-index:50;gap:14px}
+#lock h1{font-size:22px;margin:0;font-weight:600;text-align:center}
+#lock .sub{color:var(--ink2);font-size:15px;text-align:center;min-height:21px;max-width:300px}
+.dots{display:flex;gap:14px;margin:10px 0 18px}
+.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink2);display:block}
+.dots i.on{background:var(--ink)}
+.dots.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.pad{display:grid;grid-template-columns:repeat(3,76px);gap:16px 26px}
+.pad button{width:76px;height:76px;border-radius:50%;border:0;background:var(--card);font-size:30px;font-weight:400;box-shadow:0 1px 0 var(--line)}
+.pad button:active{background:var(--line)}
+.pad button.txt{background:none;box-shadow:none;font-size:16px;color:var(--ink2)}
+.linkbtn{background:none;border:0;color:var(--accent);font-size:15px;padding:8px}
+/* app */
+header.top{padding:calc(var(--safe-t) + 14px) 20px 6px;display:flex;align-items:flex-end;justify-content:space-between}
+header.top h1{font-size:30px;margin:0;font-weight:700;letter-spacing:-.02em}
+header.top .when{color:var(--ink3);font-size:13px}
+main{padding:6px 16px calc(var(--safe-b) + 92px);max-width:720px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin:12px 0;box-shadow:0 1px 0 var(--line)}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3);margin:0 0 10px;font-weight:600}
+.hero .big{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.hero .lbl{color:var(--ink2);font-size:15px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.stat{background:var(--bg);border-radius:12px;padding:10px 12px}
+.stat .v{font-size:20px;font-weight:600}
+.stat .l{font-size:12.5px;color:var(--ink2)}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;display:flex;margin:12px 0 6px}
+.bar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink2);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+dl.kv{display:grid;grid-template-columns:1fr auto;gap:8px 12px;margin:0;font-size:15px}
+dl.kv dt{color:var(--ink2)}dl.kv dd{margin:0;text-align:right;font-weight:500}
+.note{font-size:13.5px;color:var(--ink2);margin:10px 0 0}
+.up{color:var(--bad)}.down{color:var(--c-equity)}
+.chart{position:relative;margin-top:6px;touch-action:pan-y}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart text{font-size:11px;fill:var(--ink3)}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12.5px;border-radius:10px;padding:7px 9px;white-space:nowrap;z-index:3;line-height:1.35}
+.tip b{font-weight:600}
+.slider{margin:14px 0 4px}
+.slider .row{display:flex;justify-content:space-between;align-items:baseline}
+.slider .row b{font-size:20px}
+.slider .hint{font-size:12.5px;color:var(--ink3);margin-top:2px}
+input[type=range]{width:100%;margin:10px 0 0;accent-color:var(--accent);height:30px}
+.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--accent);color:#fff;padding:13px;font-weight:600;font-size:16px;margin-top:10px}
+.btn.sec{background:var(--bg);color:var(--accent)}
+.btn.danger{background:var(--bg);color:var(--bad)}
+.btn.small{display:inline-block;width:auto;padding:7px 12px;font-size:14px;margin:0}
+.reset{background:none;border:0;color:var(--accent);font-size:14px;padding:4px 0}
+/* tabs */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 0 calc(var(--safe-b) + 4px);z-index:10}
+nav.tabs button{flex:1;background:none;border:0;color:var(--ink3);font-size:11px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav.tabs button.on{color:var(--accent)}
+/* forms */
+.field{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.field:last-child{border-bottom:0}
+.field label{font-size:15px;color:var(--ink)}
+.field small{display:block;color:var(--ink3);font-size:12px}
+.field input,.field select{width:130px;text-align:right;border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:var(--bg)}
+.field input[type=date]{width:150px}
+/* schedule */
+.yr{border-bottom:1px solid var(--line)}
+.yr:last-child{border-bottom:0}
+.yr summary{list-style:none;display:flex;justify-content:space-between;padding:12px 2px;font-weight:600}
+.yr summary::-webkit-details-marker{display:none}
+.yr summary span:last-child{font-weight:400;color:var(--ink2);font-size:14px}
+table.sch{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:10px}
+table.sch th{color:var(--ink3);font-weight:500;text-align:right;padding:4px 2px}
+table.sch th:first-child,table.sch td:first-child{text-align:left}
+table.sch td{text-align:right;padding:5px 2px;border-top:1px solid var(--line)}
+table.sch tr.paid td:first-child::before{content:"✓ ";color:var(--c-equity)}
+table.sch tr.now td{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.pill{display:inline-block;font-size:11px;border-radius:6px;padding:1px 6px;background:var(--c-int);color:#1d1d1b;margin-left:4px}
+.banner{background:color-mix(in srgb,var(--c-int) 22%,var(--card));border-radius:14px;padding:12px 14px;font-size:14.5px;margin:12px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 84px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14.5px;z-index:60;max-width:90vw;text-align:center}
+.extra-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+#setup{padding:calc(var(--safe-t) + 30px) 20px 40px;max-width:520px;margin:0 auto}
+#setup h1{font-size:28px;margin:0 0 6px}
+#setup p{color:var(--ink2)}
+</style>
+</head>
+<body>
+
+<!-- Lock screen -->
+<section id="lock">
+  <h1 id="lockTitle">Our House</h1>
+  <div class="sub" id="lockSub">Enter your code</div>
+  <div class="dots" id="dots"></div>
+  <div class="pad" id="pad"></div>
+  <button class="linkbtn" id="forgot">Forgot code?</button>
+</section>
+
+<!-- First-run setup (after code is created) -->
+<section id="setup" class="hidden">
+  <h1>Load your mortgage</h1>
+  <p>The app starts empty. Your loan details stay on this phone only, encrypted with your code.</p>
+  <button class="btn" id="setupImport">Import setup or backup file</button>
+  <button class="btn sec" id="setupManual">Enter details by hand</button>
+  <p class="note">A setup file is a small .json file with your loan terms. A backup file is one this app saved earlier.</p>
+</section>
+
+<!-- App -->
+<div id="app" class="hidden">
+  <header class="top"><h1 id="pageTitle">Overview</h1><div class="when num" id="asOf"></div></header>
+  <main>
+    <!-- OVERVIEW -->
+    <section data-tab="home">
+      <div id="backupNag" class="banner hidden"><span id="backupNagText"></span><button class="btn small" data-act="backup">Back up</button></div>
+      <div class="card hero">
+        <div class="lbl">Our share of the house</div>
+        <div class="big num" id="hEqPct">—</div>
+        <div class="lbl"><span class="num" id="hEq">—</span> of an estimated <span class="num" id="hHv">—</span></div>
+        <div class="bar"><span id="bEq" style="background:var(--c-equity)"></span><span id="bFx" style="background:var(--c-fixed)"></span><span id="bVr" style="background:var(--c-var)"></span></div>
+        <div class="legend"><span><i style="background:var(--c-equity)"></i>Ours</span><span><i style="background:var(--c-fixed)"></i>Bank, fixed</span><span><i style="background:var(--c-var)"></i>Bank, variable</span></div>
+        <div class="split" id="partners"></div>
+      </div>
+      <div class="card">
+        <h2>Progress</h2>
+        <div class="split" style="margin-top:0">
+          <div class="stat"><div class="v num" id="sPaidN">—</div><div class="l">payments made</div></div>
+          <div class="stat"><div class="v num" id="sOwed">—</div><div class="l">still owed</div></div>
+          <div class="stat"><div class="v num" id="sPrinc">—</div><div class="l">repaid on the loan</div></div>
+          <div class="stat"><div class="v num" id="sInt">—</div><div class="l">interest paid</div></div>
+        </div>
+        <div class="chart" id="chHome"></div>
+        <div class="legend"><span><i style="background:var(--c-fixed)"></i>Owed, fixed</span><span><i style="background:var(--c-var)"></i>Owed, variable</span><span><i style="background:var(--c-house)"></i>House value</span></div>
+      </div>
+      <div class="card">
+        <h2>Next payment</h2>
+        <dl class="kv" id="nextPay"></dl>
+      </div>
+      <div class="card">
+        <h2>Variable rate</h2>
+        <dl class="kv" id="nextRev"></dl>
+        <p class="note" id="revNote"></p>
+      </div>
+    </section>
+
+    <!-- EXPLORE -->
+    <section data-tab="explore" class="hidden">
+      <div class="card">
+        <h2>What if</h2>
+        <div class="slider">
+          <div class="row"><span>House value growth</span><b class="num" id="vGrowth">2.0%</b></div>
+          <input type="range" id="rGrowth" min="-3" max="6" step="0.25">
+          <div class="hint">per year, from the purchase price</div>
+        </div>
+        <div class="slider">
+          <div class="row"><span>Variable rate after revisions</span><b class="num" id="vRate">—</b></div>
+          <input type="range" id="rRate" step="0.01">
+          <div class="hint" id="hRate"></div>
+        </div>
+        <button class="reset" id="resetWhatIf">Reset to defaults</button>
+      </div>
+      <div class="card">
+        <h2>Look at a moment</h2>
+        <div class="slider" style="margin-top:0">
+          <div class="row"><span id="vWhenLbl">Date</span><b class="num" id="vWhen">—</b></div>
+          <input type="range" id="rWhen" min="1" step="1">
+        </div>
+        <dl class="kv" id="atWhen" style="margin-top:10px"></dl>
+      </div>
+      <div class="card">
+        <h2>Owed and house value</h2>
+        <div class="chart" id="chOwn"></div>
+        <div class="legend"><span><i style="background:var(--c-fixed)"></i>Owed, fixed</span><span><i style="background:var(--c-var)"></i>Owed, variable</span><span><i style="background:var(--c-house)"></i>House value</span><span><i style="background:var(--c-equity)"></i>Ours</span></div>
+        <p class="note" id="ownNote"></p>
+      </div>
+      <div class="card">
+        <h2>Monthly payment</h2>
+        <div class="chart" id="chPay"></div>
+        <div class="legend"><span><i style="background:var(--c-int)"></i>Interest</span><span><i style="background:var(--c-equity)"></i>Repays the loan</span></div>
+        <p class="note" id="payNote"></p>
+      </div>
+    </section>
+
+    <!-- PAYMENTS -->
+    <section data-tab="sched" class="hidden">
+      <div class="card"><h2>Every payment</h2><p class="note" style="margin-top:0">Assumes each payment is made on the last day of the month. Ticked months are behind you. Uses the rate on the Explore tab for future revisions.</p><div id="sched"></div></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section data-tab="settings" class="hidden">
+      <div class="card">
+        <h2>Backup</h2>
+        <p class="note" style="margin-top:0" id="lastBackup"></p>
+        <button class="btn" data-act="backup">Save backup file</button>
+        <button class="btn sec" id="restoreBtn">Restore from a backup file</button>
+        <p class="note">The backup is encrypted with your code. Save it to iCloud Drive or Files. To restore it you need the code you had when you saved it.</p>
+      </div>
+      <div class="card">
+        <h2>Extra repayments</h2>
+        <div id="extras"></div>
+        <div class="field"><label>Date</label><input type="date" id="xDate"></div>
+        <div class="field"><label>Part</label><select id="xPart"><option value="fixed">Fixed</option><option value="var">Variable</option></select></div>
+        <div class="field"><label>Amount (€)</label><input type="number" inputmode="decimal" id="xAmt" min="0" step="100"></div>
+        <button class="btn sec" id="xAdd">Add repayment</button>
+        <p class="note">An extra repayment lowers the monthly payment and keeps the end date, which is how Belgian lenders usually handle it. Check with your bank.</p>
+      </div>
+      <div class="card">
+        <h2>People</h2>
+        <div id="peopleForm"></div>
+      </div>
+      <div class="card">
+        <h2>Loan and house</h2>
+        <div id="loanForm"></div>
+        <p class="note">Rates are per month, as in the credit offer. Changes save at once.</p>
+      </div>
+      <div class="card">
+        <h2>Security</h2>
+        <div class="field"><label>Lock after leaving the app</label><select id="autoLock"><option value="0">Immediately</option><option value="60">After 1 minute</option><option value="300">After 5 minutes</option></select></div>
+        <button class="btn sec" id="changePin">Change code</button>
+        <button class="btn sec" id="lockNow">Lock now</button>
+        <button class="btn danger" id="eraseAll">Erase everything on this phone</button>
+      </div>
+      <p class="note" style="text-align:center">Nothing leaves this phone. The app works offline.<br><span id="ver"></span></p>
+    </section>
+  </main>
+  <nav class="tabs">
+    <button data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</button>
+    <button data-go="explore"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 5-6"/></svg>Explore</button>
+    <button data-go="sched"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Payments</button>
+    <button data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+  </nav>
+</div>
+<input type="file" id="fileIn" accept=".json,application/json" class="hidden">
+
+<script src="mtg.js"></script>
+<script>
+'use strict';
+const VERSION = '1.0.0';
+const KEY_VAULT = 'ourhouse.vault', KEY_FAILS = 'ourhouse.fails';
+const PIN_LEN = 6;
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const k in (attrs || {})) { if (k === 'class') e.className = attrs[k]; else if (k === 'style') e.style.cssText = attrs[k]; else e.setAttribute(k, attrs[k]); } kids.forEach((c) => e.append(c)); return e; };
+const svgEl = (tag, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+const fE = (v) => new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(v);
+const fE2 = (v) => new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v);
+const fK = (v) => '€' + (Math.abs(v) >= 1000 ? Math.round(v / 1000) + 'k' : Math.round(v));
+const fP = (v, d = 1) => (v == null || isNaN(v)) ? '—' : v.toFixed(d).replace('.', ',') + '%';
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const fM = (s) => MON[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4);
+const fD = (s) => +s.slice(8, 10) + ' ' + MON[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4);
+
+/* ---------------- data model ---------------- */
+const LOAN_FIELDS = [
+  ['fixed_amount', 'Fixed part: borrowed', '€'], ['fixed_rate', 'Fixed part: rate', '%/month'], ['fixed_term', 'Fixed part: term', 'months'],
+  ['var_amount', 'Variable part: borrowed', '€'], ['var_rate', 'Variable part: start rate', '%/month'], ['var_term', 'Variable part: term', 'months'],
+  ['var_period', 'Revision every', 'months'], ['var_ref_index', 'Reference index C at signing', '%/month'],
+  ['var_cap_rate', 'Variable cap', '%/month'], ['var_floor_rate', 'Variable floor', '%/month'], ['var_min_change', 'No revision if change ≤', '%/month'],
+  ['first_payment', 'First monthly payment', 'date'], ['first_extra_fixed', 'Extra interest in first fixed payment', '€'], ['first_extra_var', 'Extra interest in first variable payment', '€'],
+  ['house_value', 'Purchase price', '€'], ['purchase_date', 'Purchase date', 'date']
+];
+const DEFAULT_PREFS = { growth: 2, futureRateA: null, autoLock: 60 };
+let S = null;        // decrypted state {loan, prefs, extras, people, lastBackup, created}
+let KEY = null;      // AES key derived from code
+let SALT = null;
+
+function normState(d) {
+  const loan = {};
+  LOAN_FIELDS.forEach(([k, , u]) => { const v = d.loan && d.loan[k]; loan[k] = u === 'date' ? String(v || '') : Number(v || 0); });
+  if (!loan.purchase_date) loan.purchase_date = loan.first_payment ? MTG.eom(loan.first_payment, -2).slice(0, 8) + '01' : MTG.todayStr();
+  return {
+    loan,
+    forecast_index_c: Number(d.forecast_index_c != null ? d.forecast_index_c : 3.5),
+    prefs: Object.assign({}, DEFAULT_PREFS, d.prefs || {}),
+    extras: Array.isArray(d.extras) ? d.extras.filter((e) => e && e.date && +e.amount > 0) : [],
+    people: Array.isArray(d.people) && d.people.length ? d.people : [{ name: 'Partner 1', share: 50 }, { name: 'Partner 2', share: 50 }],
+    lastBackup: d.lastBackup || null,
+    created: d.created || new Date().toISOString()
+  };
+}
+const loanOk = (l) => l.fixed_amount + l.var_amount > 0 && /^\d{4}-\d\d-\d\d$/.test(l.first_payment) && (l.fixed_term > 0 || l.var_term > 0);
+
+/* ---------------- crypto ---------------- */
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64 = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8)));
+const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+async function deriveKey(pin, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+const ITER = 310000;
+async function sealWith(key, salt, obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(obj)));
+  return { v: 1, iter: ITER, salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+}
+async function openBox(box, pin) {
+  const key = await deriveKey(pin, unb64(box.salt), box.iter || ITER);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, key, unb64(box.ct));
+  return { key, salt: unb64(box.salt), data: JSON.parse(dec.decode(pt)) };
+}
+async function save() {
+  if (!KEY || !S) return;
+  localStorage.setItem(KEY_VAULT, JSON.stringify(await sealWith(KEY, SALT, S)));
+}
+
+/* ---------------- lock screen ---------------- */
+let pinMode = 'unlock', pinBuf = '', pinFirst = '', pinBusy = false, afterCreate = null;
+function buildPad() {
+  const pad = $('pad'); pad.replaceChildren();
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].forEach((k) => {
+    if (!k) { pad.append(el('span')); return; }
+    const b = el('button', { type: 'button', class: k === '⌫' ? 'txt' : '', 'aria-label': k === '⌫' ? 'Delete' : k }, k);
+    b.addEventListener('click', () => pinKey(k));
+    pad.append(b);
+  });
+  drawDots();
+}
+function drawDots() { const d = $('dots'); d.replaceChildren(); for (let i = 0; i < PIN_LEN; i++) d.append(el('i', { class: i < pinBuf.length ? 'on' : '' })); }
+function shake(msg) { $('dots').classList.remove('shake'); void $('dots').offsetWidth; $('dots').classList.add('shake'); if (navigator.vibrate) navigator.vibrate(80); if (msg) $('lockSub').textContent = msg; }
+function showLock(mode, title, sub) {
+  pinMode = mode; pinBuf = ''; pinFirst = '';
+  $('lockTitle').textContent = title || 'Our House';
+  $('lockSub').textContent = sub || 'Enter your code';
+  $('forgot').classList.toggle('hidden', mode !== 'unlock');
+  $('lock').classList.remove('hidden'); $('app').classList.add('hidden'); $('setup').classList.add('hidden');
+  drawDots();
+}
+document.addEventListener('keydown', (e) => { if ($('lock').classList.contains('hidden')) return; if (/^\d$/.test(e.key)) pinKey(e.key); else if (e.key === 'Backspace') pinKey('⌫'); });
+function lockedFor() { const f = JSON.parse(localStorage.getItem(KEY_FAILS) || '{"n":0,"until":0}'); return f; }
+async function pinKey(k) {
+  if (pinBusy) return;
+  if (k === '⌫') { pinBuf = pinBuf.slice(0, -1); drawDots(); return; }
+  if (pinBuf.length >= PIN_LEN) return;
+  pinBuf += k; drawDots();
+  if (pinBuf.length < PIN_LEN) return;
+  const pin = pinBuf;
+  if (pinMode === 'create' && !pinFirst) { pinFirst = pin; pinBuf = ''; $('lockSub').textContent = 'Enter the same code again'; setTimeout(drawDots, 150); return; }
+  pinBusy = true;
+  await new Promise((r) => setTimeout(r, 120));
+  pinBusy = false;
+  if (pinMode === 'create') {
+    if (pin !== pinFirst) { pinFirst = ''; pinBuf = ''; drawDots(); shake('Codes did not match. Choose a code'); return; }
+    pinBusy = true; $('lockSub').textContent = 'Securing…';
+    SALT = crypto.getRandomValues(new Uint8Array(16));
+    KEY = await deriveKey(pin, SALT, ITER);
+    pinBusy = false;
+    const cb = afterCreate; afterCreate = null; cb && cb();
+    return;
+  }
+  if (pinMode === 'unlock') {
+    const f = lockedFor();
+    if (Date.now() < f.until) { pinBuf = ''; drawDots(); shake(`Too many tries. Wait ${Math.ceil((f.until - Date.now()) / 1000)} s`); return; }
+    pinBusy = true; $('lockSub').textContent = 'Opening…';
+    try {
+      const box = JSON.parse(localStorage.getItem(KEY_VAULT));
+      const r = await openBox(box, pin);
+      KEY = r.key; SALT = r.salt; S = normState(r.data);
+      localStorage.removeItem(KEY_FAILS);
+      pinBusy = false; enterApp();
+    } catch (e) {
+      pinBusy = false; pinBuf = ''; drawDots();
+      f.n++; if (f.n >= 5) f.until = Date.now() + Math.min(3600, 30 * Math.pow(2, f.n - 5)) * 1000;
+      localStorage.setItem(KEY_FAILS, JSON.stringify(f));
+      shake(f.n >= 5 ? `Wrong code. Wait ${Math.ceil((f.until - Date.now()) / 1000)} s` : 'Wrong code');
+    }
+    return;
+  }
+  if (pinMode === 'backupPin') { const cb = afterCreate; afterCreate = null; pinBuf = ''; cb && cb(pin); }
+}
+$('forgot').addEventListener('click', () => {
+  if (confirm('Without the code the data on this phone cannot be opened. Erase it and start again? You can then restore a backup (it needs the code you had when you saved it).')) { localStorage.removeItem(KEY_VAULT); localStorage.removeItem(KEY_FAILS); start(); }
+});
+
+function lockApp() { KEY = null; S = null; SALT = null; $('app').classList.add('hidden'); showLock('unlock'); }
+
+/* ---------------- start / setup ---------------- */
+function start() {
+  buildPad();
+  if (localStorage.getItem(KEY_VAULT)) { showLock('unlock'); return; }
+  showLock('create', 'Welcome', `Choose a ${PIN_LEN}-digit code to protect the app`);
+  afterCreate = () => { $('lock').classList.add('hidden'); $('setup').classList.remove('hidden'); };
+}
+$('setupImport').addEventListener('click', () => pickFile(importFile));
+$('setupManual').addEventListener('click', async () => {
+  S = normState({}); await save(); enterApp(); go('settings'); toast('Fill in the loan details below');
+});
+
+let pendingFileCb = null;
+function pickFile(cb) { pendingFileCb = cb; $('fileIn').value = ''; $('fileIn').click(); }
+$('fileIn').addEventListener('change', async () => {
+  const f = $('fileIn').files[0]; if (!f || !pendingFileCb) return;
+  const txt = await f.text(); const cb = pendingFileCb; pendingFileCb = null; cb(txt);
+});
+async function importFile(txt) {
+  let j; try { j = JSON.parse(txt); } catch (e) { toast('That file is not a setup or backup file'); return; }
+  if (j.format === 'ourhouse-setup' && j.data) { await adopt(j.data); return; }
+  if (j.format === 'ourhouse-backup' && j.box) {
+    const wasLocked = !S;
+    const back = () => { if (S) enterApp(); else { $('lock').classList.add('hidden'); $('setup').classList.remove('hidden'); } };
+    showLock('backupPin', 'Restore backup', 'Enter the code you had when you saved this backup');
+    $('forgot').classList.add('hidden');
+    const tryPin = async (pin) => {
+      try { const r = await openBox(j.box, pin); await adopt(r.data); }
+      catch (e) { pinBuf = ''; drawDots(); shake('That code does not open this backup'); afterCreate = tryPin; pinMode = 'backupPin'; }
+    };
+    afterCreate = tryPin;
+    // allow cancel
+    const cancel = el('button', { class: 'linkbtn', id: 'cancelRestore' }, 'Cancel');
+    cancel.addEventListener('click', () => { cancel.remove(); afterCreate = null; back(); });
+    $('lock').append(cancel);
+    void wasLocked;
+    return;
+  }
+  toast('That file is not a setup or backup file');
+}
+async function adopt(data) {
+  const n = normState(data);
+  if (!loanOk(n.loan)) { toast('The file has no usable loan details'); return; }
+  S = n; await save();
+  const c = $('cancelRestore'); if (c) c.remove();
+  enterApp(); toast('Loaded. Everything stays on this phone.');
+}
+
+/* ---------------- app shell ---------------- */
+let tab = 'home';
+function go(t) {
+  tab = t;
+  document.querySelectorAll('main > section').forEach((s) => s.classList.toggle('hidden', s.dataset.tab !== t));
+  document.querySelectorAll('nav.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.go === t));
+  $('pageTitle').textContent = { home: 'Overview', explore: 'Explore', sched: 'Payments', settings: 'Settings' }[t];
+  window.scrollTo(0, 0);
+  render();
+}
+document.querySelectorAll('nav.tabs button').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
+document.addEventListener('click', (e) => { const a = e.target.closest('[data-act="backup"]'); if (a) saveBackup(); });
+
+function enterApp() {
+  $('lock').classList.add('hidden'); $('setup').classList.add('hidden'); $('app').classList.remove('hidden');
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  buildForms(); go(tab);
+}
+
+let toastT;
+function toast(msg) { let t = document.querySelector('.toast'); if (!t) { t = el('div', { class: 'toast' }); document.body.append(t); } t.textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 3200); }
+
+/* auto lock + auto advance */
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); if (S && +S.prefs.autoLock === 0) lockApp(); }
+  else if (S) { if (Date.now() - hiddenAt > (+S.prefs.autoLock) * 1000) lockApp(); else render(); }
+});
+window.addEventListener('pagehide', () => { if (S && +S.prefs.autoLock === 0) lockApp(); });
+
+/* ---------------- model ---------------- */
+function defaultFutureRateA() { const p = S.loan; return MTG.toA(MTG.revRate(p, MTG.toM(S.forecast_index_c), p.var_rate)); }
+function futureRateA() { return S.prefs.futureRateA == null ? defaultFutureRateA() : S.prefs.futureRateA; }
+function model(today) {
+  const p = S.loan, growth = +S.prefs.growth;
+  const idx = MTG.idxForRate(p, MTG.toM(futureRateA()));
+  const sim = MTG.simulate(p, idx, S.extras, today);
+  let cumInt = 0, cumPay = 0;
+  sim.rows.forEach((r) => { cumInt += r.fixed_int + r.var_int; cumPay += r.fixed_pay + r.var_pay + r.extra; r.cum_int = cumInt; r.cum_pay = cumPay; r.owed = r.fixed_bal + r.var_bal; r.house = MTG.houseAt(p, growth, r.date); });
+  return { p, growth, sim, rows: sim.rows, paidN: sim.paidN, borrowed: p.fixed_amount + p.var_amount };
+}
+function stateAt(m, n, today) {
+  // position after n payments (n=0: at purchase)
+  const p = m.p, r = n > 0 ? m.rows[n - 1] : null;
+  const date = today || (r ? r.date : p.purchase_date);
+  const fixed = r ? r.fixed_bal : p.fixed_amount, vr = r ? r.var_bal : p.var_amount;
+  const house = MTG.houseAt(p, m.growth, date);
+  const owed = fixed + vr;
+  return { date, fixed, var: vr, owed, house, equity: house - owed, eqPct: (house - owed) / house * 100, cumInt: r ? r.cum_int : 0, repaid: m.borrowed - owed };
+}
+
+/* ---------------- render ---------------- */
+function render() {
+  if (!S) return;
+  if (!loanOk(S.loan)) { $('asOf').textContent = 'Loan details missing'; if (tab !== 'settings') { tab = 'settings'; go('settings'); } return; }
+  const today = MTG.todayStr();
+  $('asOf').textContent = fD(today);
+  const m = model(today);
+  if (tab === 'home') renderHome(m, today);
+  if (tab === 'explore') renderExplore(m, today);
+  if (tab === 'sched') renderSched(m);
+  if (tab === 'settings') renderSettings();
+}
+
+function renderHome(m, today) {
+  const st = stateAt(m, m.paidN, today);
+  $('hEqPct').textContent = fP(st.eqPct);
+  $('hEq').textContent = fE(st.equity); $('hHv').textContent = fE(st.house);
+  const tot = st.house;
+  $('bEq').style.width = Math.max(0, st.equity / tot * 100) + '%';
+  $('bFx').style.width = (st.fixed / tot * 100) + '%'; $('bVr').style.width = (st.var / tot * 100) + '%';
+  const pp = $('partners'); pp.replaceChildren();
+  S.people.forEach((x) => pp.append(el('div', { class: 'stat' }, el('div', { class: 'v num' }, fE(st.equity * x.share / 100)), el('div', { class: 'l' }, `${x.name} (${x.share}%)`))));
+  const N = Math.max(m.p.fixed_term, m.p.var_term);
+  $('sPaidN').textContent = `${m.paidN} / ${N}`;
+  $('sOwed').textContent = fE(st.owed); $('sPrinc').textContent = fE(st.repaid); $('sInt').textContent = fE(st.cumInt);
+  ownChart($('chHome'), m, { compact: true });
+  // next payment
+  const nx = m.rows[m.paidN];
+  const np = $('nextPay'); np.replaceChildren();
+  if (nx) {
+    const tot2 = nx.fixed_pay + nx.var_pay, int = nx.fixed_int + nx.var_int;
+    const days = Math.round((new Date(nx.date) - new Date(today)) / 864e5);
+    kv(np, [['Date', `${fD(nx.date)} (${days === 0 ? 'today' : 'in ' + days + ' days'})`], ['Fixed part', fE2(nx.fixed_pay)], ['Variable part', fE2(nx.var_pay)], ['Total', fE2(tot2)], ['Of which interest', fE2(int)], ['Repays the loan', fE2(tot2 - int)]]);
+  } else kv(np, [['', 'The loan is paid off 🎉']]);
+  // revision
+  const p = m.p, nr = $('nextRev'); nr.replaceChildren();
+  const nextRevRow = m.rows.find((r) => r.n > m.paidN && r.revised);
+  const curRate = nx ? (m.rows[m.paidN - 1] || m.rows[0]).var_rate_m : p.var_rate;
+  const rows = [['Rate now', fP(MTG.toA(curRate), 2)]];
+  if (nextRevRow) {
+    const before = m.rows[nextRevRow.n - 2];
+    const ch = nextRevRow.var_pay - before.var_pay;
+    rows.push(['Next revision', fM(nextRevRow.date)], ['Assumed new rate', fP(MTG.toA(nextRevRow.var_rate_m), 2)], ['Variable payment then', fE2(nextRevRow.var_pay)]);
+    kv(nr, rows);
+    const dd = el('dd', { class: ch > 0.5 ? 'up' : ch < -0.5 ? 'down' : '' }, (ch >= 0 ? '+' : '−') + fE2(Math.abs(ch)) + ' a month');
+    nr.append(el('dt', {}, 'Change'), dd);
+    $('revNote').textContent = `The rate can move between ${fP(MTG.toA(p.var_floor_rate), 2)} and ${fP(MTG.toA(Math.min(p.var_cap_rate, 2 * p.var_rate)), 2)}, and only if it changes by more than ${fP(MTG.toA(p.var_min_change), 2)}. Change the assumed rate on the Explore tab.`;
+  } else { kv(nr, rows); $('revNote').textContent = ''; }
+  // backup nag
+  const lb = S.lastBackup ? (Date.now() - new Date(S.lastBackup)) / 864e5 : Infinity;
+  $('backupNag').classList.toggle('hidden', lb < 90);
+  $('backupNagText').textContent = S.lastBackup ? `Last backup ${Math.floor(lb)} days ago.` : 'No backup saved yet.';
+}
+function kv(dl, rows) { rows.forEach(([k, v]) => dl.append(el('dt', {}, k), el('dd', { class: 'num' }, v))); }
+
+/* explore */
+let whenN = null;
+function renderExplore(m, today) {
+  const p = m.p;
+  const g = $('rGrowth'); g.value = S.prefs.growth; $('vGrowth').textContent = fP(+S.prefs.growth, 2);
+  const capA = MTG.toA(Math.min(p.var_cap_rate, 2 * p.var_rate)), flA = MTG.toA(p.var_floor_rate);
+  const r = $('rRate'); r.min = flA.toFixed(2); r.max = capA.toFixed(2); r.value = futureRateA().toFixed(2);
+  const fr = futureRateA(), eff = MTG.toA(MTG.revRate(p, MTG.idxForRate(p, MTG.toM(fr)), p.var_rate));
+  const firstRev = m.rows.find((x) => x.revised);
+  $('vRate').textContent = fP(eff, 2);
+  $('hRate').textContent = (firstRev ? `from ${fM(firstRev.date)}, kept at every 3-year revision. ` : '') + `Now ${fP(MTG.toA(p.var_rate), 2)}; cap ${fP(capA, 2)}, floor ${fP(flA, 2)}.` + (Math.abs(eff - fr) > 0.005 ? ' Within the no-change band, so the rate stays.' : '');
+  const N = m.rows.length;
+  const w = $('rWhen'); w.max = N; if (whenN == null || whenN > N) whenN = Math.max(1, m.paidN); w.value = whenN;
+  renderWhen(m);
+  ownChart($('chOwn'), m, {});
+  payChart($('chPay'), m);
+  const half = m.rows.find((x) => x.owed <= m.borrowed / 2), eq50 = m.rows.find((x) => x.house - x.owed >= x.house / 2);
+  const totInt = m.rows[N - 1].cum_int;
+  $('ownNote').textContent = `Half the loan is repaid by ${half ? fM(half.date) : '—'}, and the house is half yours by ${eq50 ? fM(eq50.date) : '—'}. Last payment ${fM(m.rows[N - 1].date)}. Interest over the whole loan: ${fE(totInt)}.`;
+  const yr1 = m.rows[Math.max(0, m.paidN - 1)];
+  $('payNote').textContent = yr1 ? `This month ${fP((yr1.fixed_int + yr1.var_int) / (yr1.fixed_pay + yr1.var_pay) * 100, 0)} of the payment is interest. The share of interest falls every month; steps show rate revisions and the variable part ending.` : '';
+}
+function renderWhen(m) {
+  const n = whenN, st = stateAt(m, n), r = m.rows[n - 1];
+  $('vWhenLbl').textContent = n <= m.paidN ? 'Looking back' : 'Looking ahead';
+  $('vWhen').textContent = fM(r.date);
+  const a = $('atWhen'); a.replaceChildren();
+  kv(a, [['Payment', `${n} of ${m.rows.length}`], ['House value', fE(st.house)], ['Still owed', fE(st.owed)], ['Ours', `${fE(st.equity)} (${fP(st.eqPct)})`],
+    ...S.people.map((x) => [`  ${x.name}`, fE(st.equity * x.share / 100)]), ['Monthly payment', fE2(r.fixed_pay + r.var_pay)], ['Variable rate', fP(MTG.toA(r.var_rate_m), 2)], ['Interest paid by then', fE(st.cumInt)]]);
+}
+$('rWhen').addEventListener('input', (e) => { whenN = +e.target.value; renderWhen(model(MTG.todayStr())); });
+let saveT;
+const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(save, 400); };
+$('rGrowth').addEventListener('input', (e) => { S.prefs.growth = +e.target.value; saveSoon(); render(); });
+$('rRate').addEventListener('input', (e) => { S.prefs.futureRateA = +e.target.value; saveSoon(); render(); });
+$('resetWhatIf').addEventListener('click', () => { S.prefs.growth = 2; S.prefs.futureRateA = null; save(); render(); });
+
+/* ---------------- charts ---------------- */
+function frame(host, H, pad) {
+  host.replaceChildren();
+  const W = Math.max(260, host.clientWidth || 340);
+  const svg = svgEl('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img' });
+  host.append(svg);
+  return { svg, W, H, x0: pad.l, x1: W - pad.r, y0: H - pad.b, y1: pad.t };
+}
+function axes(f, xs, ys, yTicks, xYears, yFmt) {
+  yTicks.forEach((v) => {
+    const y = ys(v);
+    f.svg.append(svgEl('line', { x1: f.x0, x2: f.x1, y1: y, y2: y, stroke: 'var(--line)' }));
+    const t = svgEl('text', { x: f.x0 - 6, y: y + 4, 'text-anchor': 'end' }); t.textContent = yFmt(v); f.svg.append(t);
+  });
+  xYears.forEach(([d, lbl]) => { const t = svgEl('text', { x: xs(d), y: f.H - 6, 'text-anchor': 'middle' }); t.textContent = lbl; f.svg.append(t); });
+}
+const niceMax = (v) => { const e = Math.pow(10, Math.floor(Math.log10(v))); return Math.ceil(v / e * 2) / 2 * e; };
+function yearTicks(rows, W) {
+  const y0 = +rows[0].date.slice(0, 4), y1 = +rows[rows.length - 1].date.slice(0, 4);
+  const step = W < 380 ? 10 : 5, out = [];
+  for (let y = Math.ceil(y0 / step) * step; y <= y1; y += step) out.push([y, String(y)]);
+  return out;
+}
+const tYear = (s) => +s.slice(0, 4) + (+s.slice(5, 7) - 0.5) / 12;
+
+function scrub(host, f, rows, xs, onPick) {
+  const tip = el('div', { class: 'tip hidden' }); host.append(tip);
+  const hl = svgEl('line', { y1: f.y1, y2: f.y0, stroke: 'var(--ink3)', 'stroke-dasharray': '3 3', visibility: 'hidden' }); f.svg.append(hl);
+  const hit = svgEl('rect', { x: f.x0, y: 0, width: f.x1 - f.x0, height: f.H, fill: 'transparent' }); f.svg.append(hit);
+  let active = false;
+  const pick = (ev) => {
+    const rect = f.svg.getBoundingClientRect(); const px = (ev.clientX - rect.left) * f.W / rect.width;
+    let best = 0, bd = 1e9; rows.forEach((r, i) => { const d = Math.abs(xs(tYear(r.date)) - px); if (d < bd) { bd = d; best = i; } });
+    const r = rows[best], x = xs(tYear(r.date));
+    hl.setAttribute('x1', x); hl.setAttribute('x2', x); hl.setAttribute('visibility', 'visible');
+    tip.replaceChildren(...onPick(r)); tip.classList.remove('hidden');
+    const sx = x * rect.width / f.W, tw = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(rect.width - tw, sx - tw / 2)) + 'px';
+    tip.style.top = (-tip.offsetHeight - 4) + 'px';
+  };
+  const end = () => { active = false; hl.setAttribute('visibility', 'hidden'); tip.classList.add('hidden'); };
+  hit.addEventListener('pointerdown', (e) => { active = true; pick(e); });
+  hit.addEventListener('pointermove', (e) => { if (active || e.pointerType === 'mouse') pick(e); });
+  hit.addEventListener('pointerup', () => setTimeout(end, 1600));
+  hit.addEventListener('pointerleave', end);
+}
+const line = (b, v) => { const d = el('div'); d.append(b ? el('b', {}, v) : v); return d; };
+
+function ownChart(host, m, o) {
+  const rows = m.rows, H = o.compact ? 190 : 250;
+  const f = frame(host, H, { l: 40, r: 8, t: 14, b: 22 });
+  const tA = tYear(m.p.purchase_date), tB = tYear(rows[rows.length - 1].date);
+  const xs = (t) => f.x0 + (t - tA) / (tB - tA) * (f.x1 - f.x0);
+  const yMax = niceMax(Math.max(...rows.map((r) => r.house), m.borrowed));
+  const ys = (v) => f.y0 - v / yMax * (f.y0 - f.y1);
+  axes(f, xs, ys, [0, yMax / 2, yMax], yearTicks(rows, f.W), fK);
+  const pts = [{ t: tA, fixed: m.p.fixed_amount, var: m.p.var_amount, house: m.p.house_value }].concat(rows.map((r) => ({ t: tYear(r.date), fixed: r.fixed_bal, var: r.var_bal, house: r.house })));
+  const path = (fnTop, fnBot) => 'M' + pts.map((q) => `${xs(q.t).toFixed(1)},${ys(fnTop(q)).toFixed(1)}`).join('L') + 'L' + pts.slice().reverse().map((q) => `${xs(q.t).toFixed(1)},${ys(fnBot(q)).toFixed(1)}`).join('L') + 'Z';
+  if (!o.compact) f.svg.append(svgEl('path', { d: path((q) => q.house, (q) => q.fixed + q.var), fill: 'var(--c-equity)', opacity: 0.18 }));
+  f.svg.append(svgEl('path', { d: path((q) => q.fixed, () => 0), fill: 'var(--c-fixed)' }));
+  f.svg.append(svgEl('path', { d: path((q) => q.fixed + q.var, (q) => q.fixed), fill: 'var(--c-var)' }));
+  f.svg.append(svgEl('path', { d: 'M' + pts.map((q) => `${xs(q.t).toFixed(1)},${ys(q.house).toFixed(1)}`).join('L'), fill: 'none', stroke: 'var(--c-house)', 'stroke-width': 2.5 }));
+  const tn = tYear(MTG.todayStr()), xn = xs(tn);
+  f.svg.append(svgEl('line', { x1: xn, x2: xn, y1: f.y1, y2: f.y0, stroke: 'var(--ink)', 'stroke-width': 1.2 }));
+  const tl = svgEl('text', { x: xn + 4, y: f.y1 + 2, style: 'fill:var(--ink);font-weight:600' }); tl.textContent = 'today'; f.svg.append(tl);
+  scrub(host, f, rows, xs, (r) => [line(true, fM(r.date)), line(false, `House ${fE(r.house)}`), line(false, `Owed ${fE(r.owed)}`), line(false, `Ours ${fE(r.house - r.owed)} (${fP((r.house - r.owed) / r.house * 100)})`)]);
+}
+
+function payChart(host, m) {
+  const rows = m.rows;
+  const f = frame(host, 200, { l: 44, r: 8, t: 14, b: 22 });
+  const tA = tYear(rows[0].date) - 1 / 24, tB = tYear(rows[rows.length - 1].date) + 1 / 24;
+  const xs = (t) => f.x0 + (t - tA) / (tB - tA) * (f.x1 - f.x0);
+  const body = rows.slice(1);
+  const yMax = niceMax(Math.max(...body.map((r) => r.fixed_pay + r.var_pay)) * 1.05);
+  const ys = (v) => f.y0 - v / yMax * (f.y0 - f.y1);
+  axes(f, xs, ys, [0, yMax / 2, yMax], yearTicks(rows, f.W), (v) => '€' + Math.round(v));
+  const step = (fn) => body.map((r, i) => `${i ? 'L' : 'M'}${xs(tYear(r.date) - 1 / 24).toFixed(1)},${ys(fn(r)).toFixed(1)}L${xs(tYear(r.date) + 1 / 24).toFixed(1)},${ys(fn(r)).toFixed(1)}`).join('');
+  const area = (top, bot) => { const a = step(top); const b = body.slice().reverse().map((r) => `L${xs(tYear(r.date) + 1 / 24).toFixed(1)},${ys(bot(r)).toFixed(1)}L${xs(tYear(r.date) - 1 / 24).toFixed(1)},${ys(bot(r)).toFixed(1)}`).join(''); return a + b + 'Z'; };
+  const int = (r) => r.fixed_int + r.var_int, tot = (r) => r.fixed_pay + r.var_pay;
+  f.svg.append(svgEl('path', { d: area(int, () => 0), fill: 'var(--c-int)' }));
+  f.svg.append(svgEl('path', { d: area(tot, int), fill: 'var(--c-equity)' }));
+  const xn = xs(tYear(MTG.todayStr()));
+  f.svg.append(svgEl('line', { x1: xn, x2: xn, y1: f.y1, y2: f.y0, stroke: 'var(--ink)', 'stroke-width': 1.2 }));
+  scrub(host, f, body, xs, (r) => [line(true, fM(r.date)), line(false, `Payment ${fE2(tot(r))}`), line(false, `Interest ${fE2(int(r))}`), line(false, `Repays ${fE2(tot(r) - int(r))}`), line(false, `Variable rate ${fP(MTG.toA(r.var_rate_m), 2)}`)]);
+}
+
+/* ---------------- schedule ---------------- */
+function renderSched(m) {
+  const host = $('sched'); host.replaceChildren();
+  const byYear = {};
+  m.rows.forEach((r) => { (byYear[r.date.slice(0, 4)] = byYear[r.date.slice(0, 4)] || []).push(r); });
+  const curY = MTG.todayStr().slice(0, 4);
+  Object.keys(byYear).forEach((y) => {
+    const rs = byYear[y];
+    const sum = rs.reduce((a, r) => a + r.fixed_pay + r.var_pay, 0), si = rs.reduce((a, r) => a + r.fixed_int + r.var_int, 0);
+    const d = el('details', { class: 'yr' }); if (y === curY) d.open = true;
+    d.append(el('summary', {}, el('span', {}, y), el('span', { class: 'num' }, `${fE(sum)} paid · ${fE(si)} interest`)));
+    const t = el('table', { class: 'sch num' });
+    t.append(el('tr', {}, el('th', {}, 'Month'), el('th', {}, 'Payment'), el('th', {}, 'Interest'), el('th', {}, 'Owed after')));
+    rs.forEach((r) => {
+      const tr = el('tr', { class: (r.paid ? 'paid' : '') + (r.n === m.paidN + 1 ? ' now' : '') });
+      const c0 = el('td', {}, MON[+r.date.slice(5, 7) - 1]);
+      if (r.revised) c0.append(el('span', { class: 'pill' }, 'rate'));
+      if (r.extra) c0.append(el('span', { class: 'pill' }, 'extra'));
+      tr.append(c0, el('td', {}, fE2(r.fixed_pay + r.var_pay)), el('td', {}, fE2(r.fixed_int + r.var_int)), el('td', {}, fE(r.owed)));
+      t.append(tr);
+    });
+    d.append(t); host.append(d);
+  });
+}
+
+/* ---------------- settings ---------------- */
+function buildForms() {
+  const lf = $('loanForm'); lf.replaceChildren();
+  LOAN_FIELDS.forEach(([k, label, unit]) => {
+    const inp = el('input', unit === 'date' ? { type: 'date' } : { type: 'number', inputmode: 'decimal', step: 'any' });
+    inp.value = S.loan[k];
+    inp.addEventListener('change', () => { S.loan[k] = unit === 'date' ? inp.value : Number(inp.value); save(); render(); });
+    const lab = el('label', {}, label); lab.append(el('small', {}, unit === '%/month' ? `${unit} · ${fP(MTG.toA(+S.loan[k] || 0), 2)} a year` : unit));
+    lf.append(el('div', { class: 'field' }, lab, inp));
+  });
+  const fc = el('input', { type: 'number', inputmode: 'decimal', step: 'any' }); fc.value = S.forecast_index_c;
+  fc.addEventListener('change', () => { S.forecast_index_c = +fc.value; S.prefs.futureRateA = null; save(); render(); });
+  const fl = el('label', {}, 'Expected index C at revisions'); fl.append(el('small', {}, '% a year · sets the default of the rate slider'));
+  lf.append(el('div', { class: 'field' }, fl, fc));
+  const pf = $('peopleForm'); pf.replaceChildren();
+  S.people.forEach((x, i) => {
+    const n = el('input', { type: 'text', style: 'text-align:left;width:140px' }); n.value = x.name;
+    n.addEventListener('change', () => { x.name = n.value.trim() || `Partner ${i + 1}`; save(); });
+    const s = el('input', { type: 'number', inputmode: 'decimal', style: 'width:70px' }); s.value = x.share;
+    s.addEventListener('change', () => { x.share = +s.value; if (S.people.length === 2) { S.people[1 - i].share = 100 - x.share; buildForms(); } save(); });
+    pf.append(el('div', { class: 'field' }, n, el('span', {}, s, ' %')));
+  });
+  $('autoLock').value = String(S.prefs.autoLock);
+  $('ver').textContent = 'Version ' + VERSION;
+}
+function renderSettings() {
+  $('lastBackup').textContent = S.lastBackup ? `Last backup: ${fD(S.lastBackup.slice(0, 10))}.` : 'No backup saved yet.';
+  const x = $('extras'); x.replaceChildren();
+  if (!S.extras.length) x.append(el('p', { class: 'note', style: 'margin:0 0 6px' }, 'None so far.'));
+  S.extras.slice().sort((a, b) => a.date < b.date ? -1 : 1).forEach((e) => {
+    const del = el('button', { class: 'btn small danger' }, 'Remove');
+    del.addEventListener('click', () => { if (confirm('Remove this extra repayment?')) { S.extras = S.extras.filter((q) => q !== e); save(); render(); } });
+    x.append(el('div', { class: 'extra-row' }, el('span', { class: 'num' }, `${fD(e.date)} · ${e.part === 'var' ? 'variable' : 'fixed'} · ${fE(e.amount)}`), del));
+  });
+}
+$('xAdd').addEventListener('click', () => {
+  const d = $('xDate').value, a = +$('xAmt').value;
+  if (!d || !(a > 0)) { toast('Enter a date and an amount'); return; }
+  S.extras.push({ date: d, part: $('xPart').value, amount: a }); $('xAmt').value = ''; save(); render(); toast('Extra repayment added');
+});
+$('autoLock').addEventListener('change', (e) => { S.prefs.autoLock = +e.target.value; save(); });
+$('lockNow').addEventListener('click', lockApp);
+$('restoreBtn').addEventListener('click', () => { if (confirm('Restoring replaces everything in the app with the backup. Continue?')) pickFile(importFile); });
+$('changePin').addEventListener('click', () => {
+  const keep = S;
+  showLock('create', 'New code', `Choose a new ${PIN_LEN}-digit code`);
+  const cancel = el('button', { class: 'linkbtn', id: 'cancelPin' }, 'Cancel');
+  const oldKey = KEY, oldSalt = SALT;
+  cancel.addEventListener('click', () => { cancel.remove(); afterCreate = null; KEY = oldKey; SALT = oldSalt; S = keep; enterApp(); });
+  $('lock').append(cancel);
+  afterCreate = async () => { cancel.remove(); S = keep; await save(); enterApp(); toast('Code changed. Older backups still need the old code.'); };
+});
+$('eraseAll').addEventListener('click', () => {
+  if (confirm('Erase all mortgage data and the code from this phone? This cannot be undone. A backup file you saved stays where you saved it.')) { localStorage.removeItem(KEY_VAULT); localStorage.removeItem(KEY_FAILS); KEY = null; S = null; location.reload(); }
+});
+
+async function saveBackup() {
+  if (!S) return;
+  S.lastBackup = new Date().toISOString();
+  const box = await sealWith(KEY, SALT, S);
+  const file = { format: 'ourhouse-backup', v: 1, saved: S.lastBackup, note: 'Encrypted. Open in the Our House app with the code you had when you saved it.', box };
+  const name = `our-house-backup-${S.lastBackup.slice(0, 10)}.json`;
+  const blob = new Blob([JSON.stringify(file)], { type: 'application/json' });
+  const f = new File([blob], name, { type: 'application/json' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); }
+    else { const a = el('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove(); }
+    await save(); render(); toast('Backup ready. Keep it in iCloud Drive or Files.');
+  } catch (e) { S.lastBackup = null; if (e && e.name !== 'AbortError') toast('Backup was not saved'); }
+}
+
+window.addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz = setTimeout(render, 150); });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+start();
+</script>
+</body>
+</html>
